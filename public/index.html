@@ -1,0 +1,1557 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#1E5BFF" />
+
+  <title>UX-аудит сайта/приложения — Антон Шаппо</title>
+  <meta name="description" content="UX-аудит сайта или приложения с приоритизированными рекомендациями. Бесплатный экспресс-аудит главной страницы: 5–7 критичных UX-проблем на email за 24 часа." />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:title" content="UX-аудит сайта/приложения — Антон Шаппо" />
+  <meta property="og:description" content="UX-аудит с конкретными правками и приоритетами. Бесплатный экспресс-аудит главной страницы за 24 часа." />
+  <!-- Поставьте свой URL/картинку при публикации -->
+  <meta property="og:url" content="https://example.com" />
+  <meta property="og:image" content="https://example.com/og-image.png" />
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="UX-аудит сайта/приложения — Антон Шаппо" />
+  <meta name="twitter:description" content="UX-аудит с приоритизированными рекомендациями. Бесплатный экспресс-аудит главной страницы за 24 часа." />
+
+  <style>
+    :root{
+      --bg: #F7F8FB;
+      --surface: #FFFFFF;
+      --text: #0E1420;
+      --muted: #5E6A7B;
+      --border: rgba(14,20,32,.10);
+      --shadow: 0 12px 30px rgba(14,20,32,.08);
+      --shadow-soft: 0 10px 24px rgba(14,20,32,.06);
+      --accent: #1E5BFF; /* один акцентный цвет */
+      --accent-weak: rgba(30,91,255,.10);
+      --radius: 18px;
+
+      --max: 1120px;
+      --pad: 20px;
+
+      --h1: clamp(34px, 4.6vw, 56px);
+      --h2: clamp(26px, 3.2vw, 36px);
+      --h3: clamp(18px, 2.2vw, 22px);
+      --p: 16px;
+      --lh: 1.6;
+    }
+
+    *{ box-sizing:border-box; }
+    html{ scroll-behavior: smooth; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+      color: var(--text);
+      background: radial-gradient(1000px 600px at 15% 0%, rgba(30,91,255,.08), transparent 55%),
+                  radial-gradient(900px 560px at 85% 10%, rgba(30,91,255,.06), transparent 55%),
+                  var(--bg);
+      line-height: var(--lh);
+      letter-spacing: -0.01em;
+    }
+
+    a{ color: var(--accent); text-decoration: none; }
+    a:hover{ text-decoration: underline; }
+    .container{
+      width: min(var(--max), 100% - 2*var(--pad));
+      margin: 0 auto;
+    }
+
+    /* Accessibility focus */
+    :focus-visible{
+      outline: 3px solid rgba(30,91,255,.35);
+      outline-offset: 3px;
+      border-radius: 10px;
+    }
+
+    /* Header */
+    header{
+      position: sticky;
+      top:0;
+      z-index: 50;
+      backdrop-filter: blur(10px);
+      background: color-mix(in srgb, var(--bg) 76%, transparent);
+      border-bottom: 1px solid transparent;
+      transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+    header.is-scrolled{
+      border-bottom-color: var(--border);
+      box-shadow: 0 10px 24px rgba(14,20,32,.05);
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+    }
+    .nav{
+      display:flex;
+      align-items:center;
+      justify-content: space-between;
+      padding: 14px 0;
+      gap: 14px;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-width: 220px;
+    }
+    .brand-badge{
+      width: 36px; height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(30,91,255,.20), rgba(30,91,255,.08));
+      border: 1px solid rgba(30,91,255,.18);
+      display:grid;
+      place-items:center;
+      box-shadow: var(--shadow-soft);
+    }
+    .brand-badge svg{ width: 18px; height: 18px; opacity: .9; }
+    .brand-title{
+      display:flex; flex-direction:column; line-height: 1.1;
+    }
+    .brand-title strong{ font-size: 14px; letter-spacing: .02em; }
+    .brand-title span{ font-size: 12px; color: var(--muted); }
+
+    nav ul{
+      list-style:none;
+      display:none;
+      padding:0; margin:0;
+      gap: 14px;
+      align-items:center;
+    }
+    nav a{
+      color: var(--muted);
+      font-size: 13px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      transition: background .2s ease, color .2s ease;
+    }
+    nav a:hover{
+      background: rgba(14,20,32,.04);
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .header-cta{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      margin-left:auto;
+    }
+
+    /* Buttons */
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 14px;
+      cursor:pointer;
+      transition: transform .12s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease;
+      box-shadow: 0 10px 20px rgba(14,20,32,.04);
+      user-select:none;
+      text-decoration:none;
+      white-space: nowrap;
+    }
+    .btn:hover{
+      transform: translateY(-1px);
+      box-shadow: 0 14px 28px rgba(14,20,32,.08);
+      text-decoration:none;
+    }
+    .btn:active{ transform: translateY(0); }
+    .btn-primary{
+      background: var(--accent);
+      color: #fff;
+      border-color: color-mix(in srgb, var(--accent) 70%, #000 0%);
+      box-shadow: 0 14px 30px rgba(30,91,255,.22);
+    }
+    .btn-primary:hover{
+      box-shadow: 0 18px 38px rgba(30,91,255,.28);
+    }
+    .btn-ghost{
+      background: transparent;
+      border-color: rgba(14,20,32,.14);
+      box-shadow:none;
+    }
+    .btn-ghost:hover{ background: rgba(14,20,32,.04); }
+
+    .icon{
+      width: 16px; height: 16px;
+      display:inline-block;
+    }
+
+    /* Mobile menu */
+    .burger{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: 0 10px 20px rgba(14,20,32,.04);
+      cursor:pointer;
+    }
+    .burger svg{ width: 18px; height: 18px; }
+    .mobile-panel{
+      display:none;
+      border-top: 1px solid var(--border);
+      padding: 10px 0 16px;
+    }
+    .mobile-panel a{
+      display:block;
+      padding: 10px 12px;
+      border-radius: 12px;
+      color: var(--text);
+      background: rgba(255,255,255,.6);
+      border: 1px solid rgba(14,20,32,.06);
+      margin-top: 8px;
+      text-decoration:none;
+    }
+    .mobile-panel a:hover{ background: rgba(14,20,32,.03); }
+
+    /* Sections */
+    section{ padding: 54px 0; }
+    .section-head{
+      display:flex;
+      align-items:flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+    h1, h2, h3{ margin:0; }
+    h1{ font-size: var(--h1); letter-spacing: -0.03em; }
+    h2{ font-size: var(--h2); letter-spacing: -0.02em; }
+    p{ margin: 0; color: var(--muted); font-size: var(--p); }
+
+    .chip{
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(30,91,255,.18);
+      background: rgba(30,91,255,.08);
+      color: color-mix(in srgb, var(--accent) 85%, #000 0%);
+      font-weight: 650;
+      font-size: 12px;
+      letter-spacing: .01em;
+    }
+
+    .card{
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-soft);
+    }
+
+    /* HERO */
+    .hero{
+      padding-top: 26px;
+    }
+    .hero-grid{
+      display:grid;
+      gap: 18px;
+      grid-template-columns: 1fr;
+      align-items: stretch;
+    }
+    .hero-left{
+      padding: 22px;
+    }
+    .hero-left .chip{ margin-bottom: 14px; }
+    .hero-left h1{ margin-bottom: 12px; }
+    .hero-left .lead{
+      font-size: 16px;
+      color: var(--muted);
+      max-width: 62ch;
+      margin-bottom: 18px;
+    }
+    .hero-actions{
+      display:flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items:flex-start;
+    }
+    .micro{
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: -2px;
+    }
+
+    .hero-right{
+      padding: 18px;
+      overflow:hidden;
+      position: relative;
+      min-height: 280px;
+    }
+    .mock{
+      height: 100%;
+      width: 100%;
+      border-radius: calc(var(--radius) - 6px);
+      border: 1px solid rgba(14,20,32,.08);
+      background: linear-gradient(180deg, rgba(14,20,32,.02), rgba(14,20,32,.00));
+      position: relative;
+      overflow:hidden;
+    }
+    .mock::before{
+      content:"";
+      position:absolute;
+      inset:-40%;
+      background: radial-gradient(circle at 35% 30%, rgba(30,91,255,.24), transparent 50%),
+                  radial-gradient(circle at 70% 40%, rgba(30,91,255,.14), transparent 48%),
+                  radial-gradient(circle at 55% 75%, rgba(30,91,255,.10), transparent 50%);
+      transform: rotate(12deg);
+      filter: blur(6px);
+      opacity:.9;
+    }
+    .mock-topbar{
+      position:absolute;
+      top:14px; left:14px; right:14px;
+      height: 36px;
+      border-radius: 12px;
+      background: rgba(255,255,255,.72);
+      border: 1px solid rgba(14,20,32,.08);
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding: 0 12px;
+      backdrop-filter: blur(8px);
+    }
+    .dots{ display:flex; gap:6px; }
+    .dot{
+      width: 8px; height: 8px; border-radius: 99px;
+      background: rgba(14,20,32,.16);
+    }
+    .dot:nth-child(1){ background: rgba(255,90,90,.8); }
+    .dot:nth-child(2){ background: rgba(255,206,75,.85); }
+    .dot:nth-child(3){ background: rgba(66,220,140,.75); }
+    .mock-title{
+      margin-left:auto;
+      font-size: 12px;
+      color: rgba(14,20,32,.6);
+      font-weight: 650;
+      letter-spacing: .01em;
+    }
+    .mock-sheet{
+      position:absolute;
+      left: 16px;
+      right: 16px;
+      top: 64px;
+      bottom: 16px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.78);
+      border: 1px solid rgba(14,20,32,.08);
+      box-shadow: 0 20px 50px rgba(14,20,32,.10);
+      overflow:hidden;
+    }
+    .mock-sheet .row{
+      display:flex;
+      gap: 10px;
+      padding: 12px 12px;
+      border-bottom: 1px dashed rgba(14,20,32,.10);
+      align-items:center;
+    }
+    .pill{
+      font-size: 11px;
+      font-weight: 750;
+      padding: 6px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(14,20,32,.10);
+      color: rgba(14,20,32,.72);
+      background: rgba(14,20,32,.03);
+      white-space:nowrap;
+    }
+    .pill.crit{ background: rgba(255,58,58,.10); border-color: rgba(255,58,58,.25); color: rgba(160,20,20,.95); }
+    .pill.imp{ background: rgba(255,180,40,.12); border-color: rgba(255,180,40,.26); color: rgba(130,80,10,.95); }
+    .pill.nice{ background: rgba(30,91,255,.10); border-color: rgba(30,91,255,.25); color: rgba(20,55,150,.95); }
+    .mock-sheet .line{
+      height: 10px;
+      border-radius: 8px;
+      background: rgba(14,20,32,.10);
+      flex:1;
+    }
+    .mock-sheet .line.sm{ max-width: 140px; opacity:.7; }
+    .mock-footer{
+      position:absolute;
+      bottom: 18px; left: 16px; right: 16px;
+      display:flex; gap:10px; align-items:center; justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255,255,255,.66);
+      border: 1px solid rgba(14,20,32,.08);
+      backdrop-filter: blur(8px);
+    }
+    .mock-footer .hint{
+      font-size: 12px;
+      color: rgba(14,20,32,.66);
+      font-weight: 650;
+    }
+    .kbd{
+      font-size: 11px;
+      border: 1px solid rgba(14,20,32,.16);
+      background: rgba(255,255,255,.7);
+      padding: 6px 8px;
+      border-radius: 10px;
+      color: rgba(14,20,32,.75);
+      font-weight: 700;
+    }
+
+    /* Visual proof split */
+    .split{
+      display:grid;
+      gap: 14px;
+      grid-template-columns: 1fr;
+      align-items: stretch;
+    }
+    .split .pane{
+      padding: 18px;
+    }
+    .pane h3{ font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: rgba(14,20,32,.70); margin-bottom: 10px; }
+    .placeholder{
+      border-radius: 16px;
+      border: 1px solid rgba(14,20,32,.10);
+      background: linear-gradient(180deg, rgba(14,20,32,.02), rgba(14,20,32,.00));
+      overflow:hidden;
+      position: relative;
+      min-height: 220px;
+    }
+    .placeholder .label{
+      position:absolute;
+      top: 12px; left: 12px;
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.78);
+      border: 1px solid rgba(14,20,32,.08);
+      font-size: 12px;
+      color: rgba(14,20,32,.70);
+      backdrop-filter: blur(8px);
+      font-weight: 650;
+    }
+    .scribbles{
+      position:absolute; inset:0;
+      opacity:.9;
+    }
+    .caption{
+      margin-top: 14px;
+      font-size: 13px;
+      color: rgba(14,20,32,.72);
+      font-weight: 650;
+    }
+
+    /* Problem quotes */
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .quote{
+      padding: 18px;
+      position: relative;
+      overflow:hidden;
+    }
+    .quote::before{
+      content:"“";
+      position:absolute;
+      top:-8px; left: 14px;
+      font-size: 60px;
+      color: rgba(30,91,255,.18);
+      font-weight: 800;
+      line-height: 1;
+    }
+    .quote p{ color: rgba(14,20,32,.78); font-weight: 620; }
+
+    .accent-line{
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(30,91,255,.18);
+      background: rgba(30,91,255,.08);
+      color: rgba(14,20,32,.82);
+      font-weight: 700;
+    }
+
+    /* JTBD cards */
+    .jtbd{
+      display:grid;
+      gap: 12px;
+      grid-template-columns: 1fr;
+    }
+    .jtbd .item{
+      padding: 18px;
+    }
+    .jtbd h3{
+      font-size: 18px;
+      margin-bottom: 10px;
+      letter-spacing: -0.01em;
+    }
+    .meta{
+      display:grid;
+      gap: 10px;
+    }
+    .meta .row{
+      padding: 12px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(14,20,32,.08);
+      background: rgba(255,255,255,.62);
+    }
+    .meta .k{
+      display:block;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: rgba(14,20,32,.55);
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .meta .v{
+      color: rgba(14,20,32,.78);
+      font-weight: 620;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* Stepper */
+    .steps{
+      display:grid;
+      gap: 12px;
+      grid-template-columns: 1fr;
+    }
+    .step{
+      padding: 18px;
+      display:flex;
+      gap: 14px;
+      align-items:flex-start;
+    }
+    .step .n{
+      width: 36px; height: 36px;
+      border-radius: 14px;
+      background: rgba(30,91,255,.10);
+      border: 1px solid rgba(30,91,255,.18);
+      display:grid;
+      place-items:center;
+      font-weight: 850;
+      color: rgba(30,91,255,.95);
+      flex: 0 0 auto;
+    }
+    .step h3{
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+    .step p{ font-size: 14px; }
+
+    .bonus{
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px dashed rgba(14,20,32,.18);
+      background: rgba(255,255,255,.60);
+      color: rgba(14,20,32,.74);
+      font-weight: 650;
+    }
+
+    /* Pricing */
+    .pricing{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+    .price{
+      padding: 18px;
+      position: relative;
+      overflow:hidden;
+    }
+    .price .top{
+      display:flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items:flex-start;
+      margin-bottom: 10px;
+    }
+    .badge{
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .02em;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(30,91,255,.22);
+      background: rgba(30,91,255,.10);
+      color: rgba(14,20,32,.80);
+      white-space: nowrap;
+    }
+    .plan{
+      font-weight: 900;
+      letter-spacing: .08em;
+      font-size: 12px;
+      color: rgba(14,20,32,.66);
+      text-transform: uppercase;
+    }
+    .cost{
+      font-size: 26px;
+      letter-spacing: -0.02em;
+      font-weight: 900;
+      margin: 6px 0 10px;
+      color: rgba(14,20,32,.92);
+    }
+    .price ul{
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display:grid;
+      gap: 10px;
+    }
+    .price li{
+      display:flex;
+      gap: 10px;
+      align-items:flex-start;
+      color: rgba(14,20,32,.76);
+      font-weight: 620;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .check{
+      width: 18px; height: 18px;
+      border-radius: 8px;
+      border: 1px solid rgba(14,20,32,.12);
+      background: rgba(14,20,32,.03);
+      display:grid;
+      place-items:center;
+      flex: 0 0 auto;
+      margin-top: 1px;
+    }
+    .check svg{ width: 12px; height: 12px; opacity: .85; }
+    .price .btn{
+      width: 100%;
+      margin-top: 14px;
+    }
+    .price.popular{
+      border-color: rgba(30,91,255,.26);
+      box-shadow: 0 18px 44px rgba(30,91,255,.14);
+    }
+    .price.popular::before{
+      content:"";
+      position:absolute;
+      inset:-60%;
+      background: radial-gradient(circle at 40% 30%, rgba(30,91,255,.20), transparent 45%);
+      transform: rotate(18deg);
+      opacity:.8;
+      pointer-events:none;
+    }
+
+    /* Trust list */
+    .trust{
+      display:grid;
+      gap: 10px;
+    }
+    .trust .item{
+      display:flex;
+      gap: 12px;
+      align-items:flex-start;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(14,20,32,.10);
+      background: rgba(255,255,255,.60);
+    }
+    .trust .ico{
+      width: 36px; height: 36px;
+      border-radius: 14px;
+      background: rgba(30,91,255,.10);
+      border: 1px solid rgba(30,91,255,.18);
+      display:grid;
+      place-items:center;
+      flex: 0 0 auto;
+    }
+    .trust .ico svg{ width: 18px; height: 18px; opacity: .9; }
+    .trust .item p{
+      color: rgba(14,20,32,.76);
+      font-weight: 620;
+      font-size: 14px;
+    }
+
+    /* FAQ Accordion */
+    .faq{
+      display:grid;
+      gap: 10px;
+    }
+    details{
+      border-radius: 16px;
+      border: 1px solid rgba(14,20,32,.10);
+      background: rgba(255,255,255,.60);
+      box-shadow: 0 10px 24px rgba(14,20,32,.05);
+      overflow:hidden;
+    }
+    summary{
+      list-style:none;
+      padding: 16px 16px;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      justify-content: space-between;
+      gap: 12px;
+      color: rgba(14,20,32,.86);
+      font-weight: 800;
+      font-size: 14px;
+    }
+    summary::-webkit-details-marker{ display:none; }
+    .chev{
+      width: 18px; height: 18px;
+      transition: transform .18s ease;
+      opacity: .75;
+      flex: 0 0 auto;
+    }
+    details[open] .chev{ transform: rotate(180deg); }
+    .faq-body{
+      padding: 0 16px 16px;
+      color: rgba(14,20,32,.74);
+      font-weight: 620;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    /* Form */
+    .cta-wrap{
+      padding: 22px;
+      display:grid;
+      gap: 14px;
+    }
+    .form{
+      display:grid;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    label{
+      display:block;
+      font-size: 13px;
+      color: rgba(14,20,32,.76);
+      font-weight: 720;
+      margin-bottom: 6px;
+    }
+    input, textarea{
+      width: 100%;
+      padding: 12px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(14,20,32,.12);
+      background: rgba(255,255,255,.80);
+      font: inherit;
+      font-size: 14px;
+      color: rgba(14,20,32,.90);
+      transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+    input::placeholder, textarea::placeholder{ color: rgba(14,20,32,.45); }
+    input:focus, textarea:focus{
+      outline:none;
+      border-color: rgba(30,91,255,.45);
+      box-shadow: 0 0 0 4px rgba(30,91,255,.12);
+      background: #fff;
+    }
+    textarea{ min-height: 110px; resize: vertical; }
+    .row2{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .hint{
+      font-size: 12px;
+      color: rgba(14,20,32,.60);
+    }
+    .error{
+      font-size: 12px;
+      color: rgba(160,20,20,.95);
+      margin-top: 6px;
+      font-weight: 700;
+    }
+    .success{
+      display:none;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(66,220,140,.35);
+      background: rgba(66,220,140,.10);
+      color: rgba(14,20,32,.80);
+      font-weight: 750;
+    }
+    .direct{
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed rgba(14,20,32,.14);
+      display:flex;
+      flex-direction: column;
+      gap: 6px;
+      font-weight: 650;
+      color: rgba(14,20,32,.74);
+      font-size: 14px;
+    }
+    .direct a{ font-weight: 800; }
+
+    /* Footer */
+    footer{
+      padding: 26px 0 42px;
+      border-top: 1px solid rgba(14,20,32,.10);
+      background: color-mix(in srgb, var(--bg) 70%, transparent);
+    }
+    .foot{
+      display:flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items:flex-start;
+      justify-content: space-between;
+    }
+    .foot small{
+      color: rgba(14,20,32,.60);
+      font-weight: 650;
+      line-height: 1.5;
+    }
+    .foot .links{
+      display:flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Reveal on scroll (prefers-reduced-motion aware) */
+    .reveal{
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity .5s ease, transform .5s ease;
+    }
+    .reveal.is-visible{
+      opacity: 1;
+      transform: translateY(0);
+    }
+    @media (prefers-reduced-motion: reduce){
+      html{ scroll-behavior: auto; }
+      .btn{ transition:none; }
+      .reveal{ transition:none; transform:none; opacity:1; }
+    }
+
+    /* Desktop enhancements */
+    @media (min-width: 920px){
+      nav ul{ display:flex; }
+      .burger{ display:none; }
+      .mobile-panel{ display:none !important; }
+
+      .hero-grid{ grid-template-columns: 1.2fr .8fr; gap: 16px; }
+      .hero-left{ padding: 28px; }
+      .hero-right{ padding: 22px; min-height: 420px; }
+
+      .split{ grid-template-columns: 1fr 1fr; }
+      .grid{ grid-template-columns: 1fr 1fr; }
+      .jtbd{ grid-template-columns: 1fr 1fr; }
+      .steps{ grid-template-columns: 1fr 1fr 1fr; }
+      .pricing{ grid-template-columns: 1fr 1fr 1fr; }
+      .row2{ grid-template-columns: 1fr 1fr; }
+      .foot{ flex-direction: row; align-items: flex-end; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Header -->
+  <header id="top">
+    <div class="container">
+      <div class="nav" aria-label="Главная навигация">
+        <div class="brand" aria-label="Бренд">
+          <div class="brand-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M5 8.5h14M8 5l8 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".85"/>
+              <path d="M7.5 18.5h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".85"/>
+            </svg>
+          </div>
+          <div class="brand-title">
+            <strong>Антон Шаппо</strong>
+            <span>UX-аудит</span>
+          </div>
+        </div>
+
+        <nav aria-label="Якорное меню">
+          <ul>
+            <li><a href="#forwhom">Для кого</a></li>
+            <li><a href="#process">Как устроен аудит</a></li>
+            <li><a href="#pricing">Тарифы</a></li>
+            <li><a href="#faq">FAQ</a></li>
+            <li><a href="#contacts">Контакты</a></li>
+          </ul>
+        </nav>
+
+        <div class="header-cta">
+          <a class="btn btn-primary" href="#leadform" aria-label="Получить бесплатный экспресс-аудит">
+            Получить бесплатный экспресс-аудит
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M7 17L17 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M9 7h8v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </a>
+
+          <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobilePanel">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 7h12M6 12h12M6 17h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="mobile-panel" id="mobilePanel" aria-label="Мобильное меню">
+        <a href="#forwhom">Для кого</a>
+        <a href="#process">Как устроен аудит</a>
+        <a href="#pricing">Тарифы</a>
+        <a href="#faq">FAQ</a>
+        <a href="#contacts">Контакты</a>
+        <a href="#leadform" class="btn btn-primary" style="margin-top:10px; justify-content:center;">Получить бесплатный экспресс-аудит</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div class="hero-left card reveal">
+          <div class="chip" aria-label="Короткое позиционирование">
+            <span aria-hidden="true">●</span> UX-аудит без воды и недель ожидания
+          </div>
+
+          <h1>От «сайт не продаёт» к списку конкретных правок — за 2 дня</h1>
+          <p class="lead">UX-аудит вашего сайта или приложения с приоритизированными рекомендациями. Без недель ожидания и размытых выводов.</p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#leadform">
+              Получить бесплатный экспресс-аудит главной страницы
+              <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M7 17L17 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="M9 7h8v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </a>
+            <div class="micro">Пришлю 5–7 критичных UX-проблем на email за 24 часа</div>
+          </div>
+        </div>
+
+        <div class="hero-right card reveal" aria-label="Мокап отчёта (плейсхолдер)">
+          <div class="mock" role="img" aria-label="Абстрактная research/tech графика и мокап отчёта (пример)">
+            <div class="mock-topbar">
+              <div class="dots" aria-hidden="true">
+                <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+              </div>
+              <div class="mock-title">Sample report preview</div>
+            </div>
+
+            <div class="mock-sheet" aria-hidden="true">
+              <div class="row">
+                <span class="pill crit">Критично</span>
+                <span class="line"></span>
+                <span class="line sm"></span>
+              </div>
+              <div class="row">
+                <span class="pill imp">Важно</span>
+                <span class="line"></span>
+                <span class="line sm"></span>
+              </div>
+              <div class="row">
+                <span class="pill nice">Улучшение</span>
+                <span class="line"></span>
+                <span class="line sm"></span>
+              </div>
+              <div class="row" style="border-bottom:none;">
+                <span class="pill imp">Важно</span>
+                <span class="line"></span>
+                <span class="line sm"></span>
+              </div>
+            </div>
+
+            <div class="mock-footer" aria-hidden="true">
+              <div class="hint">Приоритеты → рекомендации → следующий шаг</div>
+              <div class="kbd">PDF</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISUAL PROOF -->
+  <section id="proof">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2 class="reveal">Визуальное доказательство</h2>
+          <p class="reveal" style="margin-top:8px;">Вместо споров — конкретный план действий с обоснованием</p>
+        </div>
+      </div>
+
+      <div class="split">
+        <div class="pane card reveal">
+          <h3>БЫЛО</h3>
+          <div class="placeholder" role="img" aria-label="Sample screen: скрин сайта с пометками проблемных зон (плейсхолдер)">
+            <div class="label">Sample screen</div>
+            <svg class="scribbles" viewBox="0 0 800 420" fill="none" aria-hidden="true">
+              <rect x="60" y="70" width="520" height="70" rx="14" stroke="rgba(14,20,32,.16)" stroke-width="2"/>
+              <rect x="60" y="160" width="680" height="160" rx="18" stroke="rgba(14,20,32,.12)" stroke-width="2"/>
+              <rect x="610" y="70" width="130" height="70" rx="14" stroke="rgba(14,20,32,.12)" stroke-width="2"/>
+              <path d="M190 115c40-40 110-40 150 0" stroke="rgba(255,58,58,.65)" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="220" cy="210" r="42" stroke="rgba(255,58,58,.55)" stroke-width="4"/>
+              <path d="M430 225l80-60" stroke="rgba(255,58,58,.55)" stroke-width="4" stroke-linecap="round"/>
+              <rect x="100" y="200" width="220" height="46" rx="12" stroke="rgba(255,58,58,.45)" stroke-width="4"/>
+              <path d="M520 270c60 0 60 0 120 0" stroke="rgba(255,58,58,.50)" stroke-width="4" stroke-linecap="round"/>
+              <path d="M520 290c40 0 40 0 90 0" stroke="rgba(255,58,58,.35)" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="pane card reveal">
+          <h3>СТАЛО</h3>
+          <div class="placeholder" role="img" aria-label="Sample report: PDF-отчёт с приоритизированным списком проблем и рекомендациями (плейсхолдер)">
+            <div class="label">Sample report (PDF)</div>
+            <svg class="scribbles" viewBox="0 0 800 420" fill="none" aria-hidden="true">
+              <rect x="70" y="70" width="660" height="40" rx="12" stroke="rgba(14,20,32,.12)" stroke-width="2"/>
+              <rect x="70" y="130" width="660" height="240" rx="18" stroke="rgba(14,20,32,.12)" stroke-width="2"/>
+              <rect x="90" y="150" width="200" height="26" rx="10" fill="rgba(30,91,255,.14)"/>
+              <rect x="90" y="190" width="620" height="18" rx="9" fill="rgba(14,20,32,.10)"/>
+              <rect x="90" y="220" width="560" height="18" rx="9" fill="rgba(14,20,32,.08)"/>
+              <rect x="90" y="250" width="620" height="18" rx="9" fill="rgba(14,20,32,.10)"/>
+              <rect x="90" y="280" width="500" height="18" rx="9" fill="rgba(14,20,32,.08)"/>
+              <rect x="90" y="310" width="620" height="18" rx="9" fill="rgba(14,20,32,.10)"/>
+              <rect x="90" y="340" width="420" height="18" rx="9" fill="rgba(14,20,32,.08)"/>
+              <rect x="320" y="150" width="100" height="26" rx="13" fill="rgba(255,58,58,.12)"/>
+              <rect x="430" y="150" width="90" height="26" rx="13" fill="rgba(255,180,40,.16)"/>
+              <rect x="530" y="150" width="110" height="26" rx="13" fill="rgba(30,91,255,.12)"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="caption reveal">Вместо споров — конкретный план действий с обоснованием</div>
+    </div>
+  </section>
+
+  <!-- PROBLEM -->
+  <section id="problem">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2 class="reveal">Знакомо?</h2>
+          <p class="reveal" style="margin-top:8px;">Типовые ситуации, где “на глаз” уже не работает.</p>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="quote card reveal"><p>Льём трафик, а заявок нет. Сайт вроде красивый, но что-то не работает</p></div>
+        <div class="quote card reveal"><p>До релиза 2 дня, а UX проверить некому — своего исследователя нет</p></div>
+        <div class="quote card reveal"><p>На защите макета начинается вкусовщина: у каждого своё мнение, а данных — ноль</p></div>
+        <div class="quote card reveal"><p>Заказали аудит в агентстве — ждали 3 недели, получили 50 страниц воды</p></div>
+      </div>
+
+      <div class="accent-line reveal">Каждый день без понимания UX-проблем = потерянные заявки и слитый рекламный бюджет.</div>
+    </div>
+  </section>
+
+  <!-- FOR WHOM (JTBD) -->
+  <section id="forwhom">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2 class="reveal">Когда нужен UX-аудит</h2>
+          <p class="reveal" style="margin-top:8px;">Формулировки через JTBD: ситуация → риск → результат.</p>
+        </div>
+      </div>
+
+      <div class="jtbd">
+        <div class="item card reveal">
+          <h3>Запускаете рекламу на лендинг</h3>
+          <div class="meta">
+            <div class="row">
+              <span class="k">Ситуация</span>
+              <div class="v">Готовите посадочную страницу под рекламную кампанию. Бюджет выделен, дедлайн — через 3 дня.</div>
+            </div>
+            <div class="row">
+              <span class="k">Риск без аудита</span>
+              <div class="v">Неочевидный CTA, сложные тексты, слабый первый экран — и 20–40% бюджета сливается на отказы.</div>
+            </div>
+            <div class="row">
+              <span class="k">После аудита</span>
+              <div class="v">Список конкретных правок, которые можно внести до запуска и не терять деньги.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="item card reveal">
+          <h3>Выкатываете новую фичу или редизайн</h3>
+          <div class="meta">
+            <div class="row">
+              <span class="k">Ситуация</span>
+              <div class="v">Команда сделала новый интерфейс, но нет уверенности, что пользователи разберутся.</div>
+            </div>
+            <div class="row">
+              <span class="k">Риск без аудита</span>
+              <div class="v">Баги UX всплывут после релиза — когда исправлять дорого и больно.</div>
+            </div>
+            <div class="row">
+              <span class="k">После аудита</span>
+              <div class="v">Проверка по эвристикам Nielsen до релиза. Проблемы видны заранее, а не в отзывах пользователей.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="item card reveal">
+          <h3>Защищаете макет перед заказчиком</h3>
+          <div class="meta">
+            <div class="row">
+              <span class="k">Ситуация</span>
+              <div class="v">Дизайн готов, но на презентации начинается — а давайте кнопку левее — без аргументов.</div>
+            </div>
+            <div class="row">
+              <span class="k">Риск без аудита</span>
+              <div class="v">Бесконечные правки по вкусовщине. Проект затягивается, все устали.</div>
+            </div>
+            <div class="row">
+              <span class="k">После аудита</span>
+              <div class="v">Объективный отчёт с обоснованием решений. Вместо споров — факты и приоритеты.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="item card reveal">
+          <h3>Конверсия упала, а причина непонятна</h3>
+          <div class="meta">
+            <div class="row">
+              <span class="k">Ситуация</span>
+              <div class="v">Трафик есть, но заявки просели. Метрика показывает отказы, но не объясняет почему.</div>
+            </div>
+            <div class="row">
+              <span class="k">Риск без аудита</span>
+              <div class="v">Тыкаете вслепую: меняете заголовки, цвета кнопок — а проблема в другом месте.</div>
+            </div>
+            <div class="row">
+              <span class="k">После аудита</span>
+              <div class="v">Точный диагноз: какие экраны теряют пользователей и что именно исправить.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section id="process">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2 class="reveal">Как устроен аудит</h2>
+          <p class="reveal" style="margin-top:8px;">Прозрачный процесс в 3 шага. Без “магии” и размытых формулировок.</p>
+        </div>
+      </div>
+
+      <div class="steps">
+        <div class="step card reveal">
+          <div class="n" aria-hidden="true">1</div>
+          <div>
+            <h3>Вы отправляете ссылку + короткий бриф</h3>
+            <p>Ссылка на сайт (или скриншоты/макеты) и 2–3 ответа: какая цель страницы, кто целевая аудитория.</p>
+          </div>
+        </div>
+
+        <div class="step card reveal">
+          <div class="n" aria-hidden="true">2</div>
+          <div>
+            <h3>Я анализирую UX по чек-листу</h3>
+            <p>На основе эвристик Nielsen и паттернов Baymard Institute. Проверяю навигацию, тексты, CTA, мобильную версию, формы.</p>
+          </div>
+        </div>
+
+        <div class="step card reveal">
+          <div class="n" aria-hidden="true">3</div>
+          <div>
+            <h3>Через 2 дня вы получаете отчёт</h3>
+            <p>Список проблем с приоритизацией (критично / важно / улучшение) + конкретные рекомендации, что исправить.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bonus reveal">Бонус: использую AI-инструменты для ускорения анализа — это позволяет сделать за 2 дня то, что в агентствах занимает 2–3 недели.</div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="pricing">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2 class="reveal">Выберите подходящий формат</h2>
+          <p class="reveal" style="margin-top:8px;">Три уровня глубины: от точечной проверки до сопровождения внедрения.</p>
+        </div>
+      </div>
+
+      <div class="pricing">
+        <div class="price card reveal">
+          <div class="top">
+            <div>
+              <div class="plan">EXPRESS</div>
+              <div class="cost">19 000 руб.</div>
+            </div>
+          </div>
+          <ul>
+            <li><span class="check" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M6 12l4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>1 ключевой сценарий (до 5 экранов)</li>
+            <li><span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 12l4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>15–20 UX-проблем с приоритизацией</li>
+            <li><span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 12l4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Рекомендации по исправлению</li>
+            <li><span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 12l4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>PDF-отчёт</li>
+            <li><span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 12l4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Срок: 2 рабочих дня</li>
+            <li><span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 12l4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Подойдёт: для проверки лендинга или одной воронки перед запуском рекламы.</li>
+          </ul>
+          <a class="btn btn-ghost" href="#leadform">Обсудить</a>
+        </div>
+
+        <div class="price card popular reveal">
+          <div class="top">
+            <div>
+              <div class="plan">STANDARD</div>
+              <div class="cost">49 000 руб.</div>
+            </div>
+            <div class="badge">Самый популярный</div>
+          </div>
+          <ul>
+            <li><span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 12l4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>2–3 сценария (до 15 экранов)</li>
+            <li><span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 12l4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>25–40 UX-проблем с приоритизацией</li>
+            <li><span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 12l4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Детальные рекомендации + примеры решений</li>
+            <li><span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 12l4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>PDF-отчёт + Loom-видео с разбором (20–30 мин)</li>
+            <li><span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 12l4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Срок: 3–4 рабочих дня</li>
+            <li><span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 12l4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Подойдёт: для комплексной проверки сайта или приложения. Самый популярный вариант.</li>
+          </ul>
+          <a class="btn btn-primary" href="#leadform">Обсудить</a>
+        </div>
+
+        <div class="price card reveal">
+          <div class="top">
+            <div>
+              <div class="plan">PRO</div>
+              <div class="cost">89 000 руб.</div>
+            </div>
+          </div>
+          <ul>
+            <li><span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 12l4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Полный аудит ключевой воронки</li>
+            <li><span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 12l4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Всё из STANDARD</li>
+            <li><span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 12l4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Созвон-разбор на 60 минут с ответами на вопросы</li>
+            <li><span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 12l4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>2 недели поддержки в чате: уточнения, проверка внесённых правок</li>
+            <li><span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 12l4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Приоритет в очереди</li>
+            <li><span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 12l4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Срок: 4–5 рабочих дней + поддержка</li>
+            <li><span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 12l4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Подойдёт: когда важно не просто получить отчёт, а разобраться в проблемах и проконтролировать внедрение.</li>
+          </ul>
+          <a class="btn btn-ghost" href="#leadform">Обсудить</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRUST -->
+  <section id="trust">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2 class="reveal">Почему мне можно доверять</h2>
+          <p class="reveal" style="margin-top:8px;">Коротко о профессиональном бэкграунде и методологии.</p>
+        </div>
+      </div>
+
+      <div class="trust">
+        <div class="item reveal">
+          <div class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M8 14a4 4 0 118 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M6 20h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M12 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <p>10+ лет в UX-дизайне и исследованиях. Работал в продуктовых командах крупных компаний: ритейл, IT-консалтинг, EdTech.</p>
+        </div>
+
+        <div class="item reveal">
+          <div class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M4 7h16M6 7v12m12-12v12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M8 11h8M8 15h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <p>80+ глубинных интервью, 5+ UX-аудитов, 3 дизайн-системы. Знаю, как пользователи ломаются об интерфейс.</p>
+        </div>
+
+        <div class="item reveal">
+          <div class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M7 18h10M8 6h8v10H8z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M10 10h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <p>Эксперт и лектор в Нетологии. Веду воркшопы по UX Research и прототипированию.</p>
+        </div>
+
+        <div class="item reveal">
+          <div class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M12 20s7-4 7-10V6l-7-3-7 3v4c0 6 7 10 7 10z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <p>Использую проверенные методологии: эвристики Nielsen, паттерны Baymard Institute, JTBD-подход.</p>
+        </div>
+
+        <div class="item reveal">
+          <div class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M7 12l3 3 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M5 5h14v14H5z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".65"/>
+            </svg>
+          </div>
+          <p>Кейсы под NDA покажу на созвоне — там есть результаты с конкретными цифрами роста конверсии.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2 class="reveal">Частые вопросы</h2>
+          <p class="reveal" style="margin-top:8px;">Коротко и по делу — как устроена работа и что вы получаете.</p>
+        </div>
+      </div>
+
+      <div class="faq" role="region" aria-label="FAQ: аккордеон">
+        <details class="reveal" aria-label="FAQ 1">
+          <summary>
+            Почему так быстро — за 2 дня? Это не поверхностно?
+            <svg class="chev" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </summary>
+          <div class="faq-body">
+            Быстро не равно поверхностно. Я использую AI-инструменты для первичного анализа и структурированный чек-лист на 100+ пунктов. Это позволяет не тратить время на рутину и сфокусироваться на реальных проблемах. В агентствах 80% времени уходит на согласования и менеджмент — я работаю без этого overhead.
+          </div>
+        </details>
+
+        <details class="reveal" aria-label="FAQ 2">
+          <summary>
+            Что если у меня не сайт, а мобильное приложение?
+            <svg class="chev" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </summary>
+          <div class="faq-body">
+            Работаю и с приложениями. Присылайте скриншоты экранов или ссылку на тестовую версию. Методология та же — эвристики Nielsen универсальны.
+          </div>
+        </details>
+
+        <details class="reveal" aria-label="FAQ 3">
+          <summary>
+            А если мне нужен только аудит одной страницы?
+            <svg class="chev" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </summary>
+          <div class="faq-body">
+            Начните с бесплатного экспресс-аудита главной страницы. Получите 5–7 критичных проблем — и поймёте, нужен ли полный аудит.
+          </div>
+        </details>
+
+        <details class="reveal" aria-label="FAQ 4">
+          <summary>
+            Что я получу в итоге? Это будет понятно разработчикам?
+            <svg class="chev" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </summary>
+          <div class="faq-body">
+            PDF-отчёт со скриншотами, описанием проблем и конкретными рекомендациями. Каждая проблема — с приоритетом (критично / важно / улучшение). Разработчик или дизайнер сразу поймёт, что делать.
+          </div>
+        </details>
+
+        <details class="reveal" aria-label="FAQ 5">
+          <summary>
+            Даёте гарантии на результат?
+            <svg class="chev" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </summary>
+          <div class="faq-body">
+            Если после изучения отчёта вы не найдёте ни одной полезной рекомендации — верну деньги. За 10 лет такого не было ни разу.
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA + FORM -->
+  <section id="leadform">
+    <div class="container">
+      <div class="card cta-wrap reveal" aria-label="Форма заявки на бесплатный экспресс-аудит">
+        <div>
+          <h2>Начните с бесплатного экспресс-аудита</h2>
+          <p style="margin-top:10px;">Пришлите ссылку на ваш сайт — и через 24 часа получите на email 5–7 критичных UX-проблем главной страницы. Бесплатно.</p>
+        </div>
+
+        <div class="success" id="successBox" role="status" aria-live="polite">
+          Спасибо! Заявка отправлена. Я вернусь с ответом в течение 24 часов.
+        </div>
+
+        <form class="form" id="auditForm" novalidate>
+          <div class="row2">
+            <div>
+              <label for="name">Имя *</label>
+              <input id="name" name="name" type="text" autocomplete="name" required placeholder="Например: Иван" />
+              <div class="error" id="errName" hidden>Укажите имя.</div>
+            </div>
+            <div>
+              <label for="email">Email *</label>
+              <input id="email" name="email" type="email" autocomplete="email" required placeholder="name@company.ru" />
+              <div class="error" id="errEmail" hidden>Укажите корректный email.</div>
+            </div>
+          </div>
+
+          <div>
+            <label for="url">URL сайта *</label>
+            <input id="url" name="url" type="url" inputmode="url" required placeholder="https://ваш-сайт.ru" />
+            <div class="error" id="errUrl" hidden>Укажите корректный URL (например, https://example.com).</div>
+            <div class="hint" style="margin-top:8px;">Если это приложение — можно вставить ссылку на тестовую сборку или указать “приложение” и приложить скриншоты в комментарии.</div>
+          </div>
+
+          <div>
+            <label for="comment">Комментарий (опционально)</label>
+            <textarea id="comment" name="comment" placeholder="Цель страницы/продукта, аудитория, что сейчас беспокоит..."></textarea>
+          </div>
+
+          <button class="btn btn-primary" type="submit" id="submitBtn">
+            Получить бесплатный экспресс-аудит
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 12h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <div class="direct" id="contacts">
+            <div><strong>Или напишите напрямую:</strong></div>
+            <div>Email: <a href="mailto:anton@ux-audit.ru">anton@ux-audit.ru</a></div>
+            <div>Telegram: <a href="https://t.me/antonshappo">t.me/antonshappo</a></div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <div class="foot">
+        <small>© 2024 Антон Шаппо. UX-аудит сайтов и приложений.</small>
+        <div class="links">
+          <a href="#top">Наверх</a>
+          <a href="#pricing">Тарифы</a>
+          <a href="#faq">FAQ</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const header = document.querySelector("header");
+    const burger = document.querySelector(".burger");
+    const mobilePanel = document.querySelector("#mobilePanel");
+    const form = document.querySelector("#auditForm");
+    const successBox = document.querySelector("#successBox");
+
+    const revealOnScroll = () => {
+      const reveals = document.querySelectorAll(".reveal");
+      reveals.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight - 60) {
+          el.classList.add("is-visible");
+        }
+      });
+    };
+
+    const syncHeader = () => {
+      if (window.scrollY > 10) {
+        header.classList.add("is-scrolled");
+      } else {
+        header.classList.remove("is-scrolled");
+      }
+    };
+
+    const setMobilePanel = (isOpen) => {
+      if (!burger || !mobilePanel) return;
+      burger.setAttribute("aria-expanded", String(isOpen));
+      mobilePanel.style.display = isOpen ? "block" : "none";
+    };
+
+    window.addEventListener("scroll", () => {
+      syncHeader();
+      revealOnScroll();
+    });
+
+    window.addEventListener("load", () => {
+      syncHeader();
+      revealOnScroll();
+    });
+
+    if (burger) {
+      burger.addEventListener("click", () => {
+        const isOpen = burger.getAttribute("aria-expanded") === "true";
+        setMobilePanel(!isOpen);
+      });
+    }
+
+    document.querySelectorAll(".mobile-panel a").forEach((link) => {
+      link.addEventListener("click", () => setMobilePanel(false));
+    });
+
+    if (form) {
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const name = document.querySelector("#name");
+        const email = document.querySelector("#email");
+        const url = document.querySelector("#url");
+        const errName = document.querySelector("#errName");
+        const errEmail = document.querySelector("#errEmail");
+        const errUrl = document.querySelector("#errUrl");
+
+        let hasError = false;
+
+        if (!name.value.trim()) {
+          errName.hidden = false;
+          hasError = true;
+        } else {
+          errName.hidden = true;
+        }
+
+        if (!email.validity.valid) {
+          errEmail.hidden = false;
+          hasError = true;
+        } else {
+          errEmail.hidden = true;
+        }
+
+        if (!url.validity.valid) {
+          errUrl.hidden = false;
+          hasError = true;
+        } else {
+          errUrl.hidden = true;
+        }
+
+        if (!hasError) {
+          successBox.style.display = "block";
+          form.reset();
+        }
+      });
+    }
+  </script>
+</body>
+</html>
